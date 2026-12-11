@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+  <meta name="referrer" content="no-referrer">
+  <meta name="theme-color" content="#f9f9f7" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#191919" media="(prefers-color-scheme: dark)">
+  <title>战队匿名信箱</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body class="app home">
+<!-- 顶部栏：手机和窄窗口上用，导航在最底下的 .tabbar -->
+<header class="topbar">
+  <button type="button" class="round" id="menuBtn" aria-label="菜单" aria-controls="menu" aria-expanded="false"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h16M4 15h10" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+  <div class="title" id="topTitle">匿名信箱</div>
+</header>
+
+<!-- 菜单：手机上点左上角滑出来，电脑上就是左侧栏 -->
+<aside class="bar" id="menu">
+  <nav>
+    <div class="brand">匿名信箱</div>
+    <a href="/" aria-current="page"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>写信</a>
+    <a href="/#mine" class="only-m"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5h14a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-7l-5 4v-4H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>看回复</a>
+    <a href="/wall"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M3 12h18M12 3c2.5 2.7 3.8 5.7 3.8 9s-1.3 6.3-3.8 9c-2.5-2.7-3.8-5.7-3.8-9S9.5 5.7 12 3Z" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>回复墙</a>
+    <a href="/changelog"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 7v5l3.5 2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>更新日志</a>
+  </nav>
+  <p class="bar-note">服务器只存留言内容和时间（精确到分钟），不存 IP、设备信息和 Cookie。半年没动静的对话会自动删除。</p>
+</aside>
+
+<div class="main">
+<header class="nav">
+  <h1 class="only-d">写一封匿名信</h1>
+  <p>写给战队管理员。不用登录，不记 IP，只有你知道是你写的。</p>
+</header>
+
+<main class="wrap">
+  <section id="write">
+    <div class="composer">
+    <div class="field">
+      <textarea id="body" autocomplete="off" maxlength="2000" placeholder="建议、吐槽、困惑，想说什么都行"></textarea>
+      <div class="counter" id="counter">0 / 2000</div>
+    </div>
+
+    <div class="opts">
+    <div class="opt"><button type="button" class="chip pop-btn only-d" aria-pressed="false" data-name="组别">组别</button><div class="pop">
+    <div class="group-head">你是哪个组的 <span class="opt">· 选填</span></div>
+    <div class="field"><div class="chips" id="teamChips"></div></div>
+    <p class="group-foot">小组人少时填组别可能让人猜到你，不想就别选。</p>
+    </div></div>
+
+    <div class="opt"><button type="button" class="chip pop-btn only-d" aria-pressed="false" data-name="类别">类别</button><div class="pop">
+    <div class="group-head">大概是关于 <span class="opt">· 选填</span></div>
+    <div class="field"><div class="chips" id="catChips"></div></div>
+    </div></div>
+
+    <div>
+    <div class="group">
+      <label class="cell switch-row urgent-row" title="这封会排在管理员列表的最前面"><span class="urgent-label"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 3 5 13.5h6L10 21l8-10.5h-6L13 3Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>加急</span><input type="checkbox" class="switch urgent" id="urgent"></label>
+    </div>
+    <p class="group-foot">打开后，这封会排在管理员列表的最前面。</p>
+    </div>
+
+    <div>
+    <div class="group-head">隐私</div>
+    <div class="group">
+      <label class="cell switch-row"><span>可以公开</span><input type="checkbox" class="switch" id="allowPublic"></label>
+      <label class="cell switch-row"><span>不在这台设备上记住</span><input type="checkbox" class="switch" id="noRemember"></label>
+    </div>
+    </div>
+    </div>
+
+    <div id="turnstile" hidden></div>
+    <button class="btn primary block" id="send">匿名发送</button>
+    </div>
+    <p class="group-foot consent-note">「可以公开」只代表你允许，上不上墙由管理员审核，骂人或影响团结的不会公开。上墙的是你们对话里的几句原话，能认出你的地方会改掉，别人可以在下面匿名评论。「不记住」打开后，下次只能靠取件码找回。</p>
+    <div class="msg-line" id="sendMsg"></div>
+  </section>
+
+  <section class="group sent" id="sent" hidden>
+    <div class="ok"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+    <h2>已送达</h2>
+    <p class="sub">管理员回复后，用取件码查看</p>
+    <div class="ticket">
+      <div class="label">取件码</div>
+      <div class="code" id="newCode"></div>
+    </div>
+    <button class="btn tinted" id="copy">复制取件码</button>
+    <p class="hint" id="savedNote">已记在这个浏览器里，「我的对话」里能看到。换设备或清了缓存就要靠它找回，它只显示这一次。</p>
+    <p class="hint warn" id="notSavedNote" hidden>你选了不在这台设备上记住。取件码只显示这一次，现在就复制或截图。</p>
+  </section>
+
+</main>
+</div>
+
+<!-- 看回复：手机上是单独一屏（/#mine），电脑上就是左侧栏 -->
+<aside class="side">
+  <form class="code-box" id="codeBox" autocomplete="off">
+    <label for="codeInput">有取件码？在这里看回复</label>
+    <div class="row"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="8" cy="15" r="4" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m11 12 8-8M16 7l3 3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg><input type="text" id="codeInput" placeholder="输入 8 位取件码" autocomplete="off" spellcheck="false" autocapitalize="characters">
+      <button class="btn" id="codeBtn">查看</button></div>
+    <div class="msg-line error" id="codeMsg"></div>
+  </form>
+  <section id="mine" hidden>
+    <div class="section-head">
+      <h2>我的对话</h2>
+      <button class="btn sm danger" id="forgetAll">清除本机记录</button>
+    </div>
+    <div id="threads" class="list"></div>
+    <p class="group-foot">取件码只存在你自己的浏览器里，服务器不知道是哪台设备。</p>
+  </section>
+  <p class="mine-hint only-m">在这台设备上写过的信会直接列在这里，不用输取件码。</p>
+</aside>
+<nav class="tabbar">
+  <a href="/" aria-current="page"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>写信</a>
+  <a href="/#mine" id="tabMine"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5h14a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-7l-5 4v-4H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>看回复</a>
+  <a href="/wall"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M3 12h18M12 3c2.5 2.7 3.8 5.7 3.8 9s-1.3 6.3-3.8 9c-2.5-2.7-3.8-5.7-3.8-9S9.5 5.7 12 3Z" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>回复墙</a>
+</nav>
+<script src="/static/common.js"></script>
+<script src="/static/index.js"></script>
+</body>
+</html>

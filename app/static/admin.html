@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+  <meta name="referrer" content="no-referrer">
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#f9f9f7" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#191919" media="(prefers-color-scheme: dark)">
+  <title>信箱管理</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body class="admin">
+<div class="main">
+<header class="nav">
+  <h1>信箱管理</h1>
+  <p>回复只有提问人能看到。上不上墙由你审核。</p>
+</header>
+
+<main class="wrap">
+  <section class="group login" id="login">
+    <div class="lock"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10" width="14" height="10" rx="3" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M8 10V7a4 4 0 0 1 8 0v3" fill="none" stroke="currentColor" stroke-width="1.8"/></svg></div>
+    <h2>输入管理口令</h2>
+    <p class="hint">口令只存在这个标签页里，关掉就要重新输入。</p>
+    <input type="password" id="token" placeholder="管理口令" autocomplete="current-password">
+    <button class="btn primary block" id="loginBtn">进入</button>
+    <div class="msg-line error" id="loginMsg"></div>
+  </section>
+
+  <section id="panel" hidden>
+    <div class="chips tabs">
+      <button type="button" class="chip" id="tabLetters">信件</button>
+      <button type="button" class="chip" id="tabPosts">帖子</button>
+    </div>
+
+    <div id="letters">
+    <div class="stats">
+      <div class="stat hot"><div class="n" id="statUnread">0</div><div class="l">待处理</div></div>
+      <div class="stat"><div class="n" id="statAll">0</div><div class="l">全部</div></div>
+      <div class="stat"><div class="n" id="statPub">0</div><div class="l">已上墙</div></div>
+    </div>
+
+    <div class="group filters" id="filters" hidden>
+      <div class="cell"><span class="filter-label">组别</span><div class="chips scroll" id="fTeam"></div></div>
+      <div class="cell"><span class="filter-label">类别</span><div class="chips scroll" id="fCategory"></div></div>
+    </div>
+    </div>
+
+    <div class="field" id="composer" hidden>
+      <textarea id="newPost" autocomplete="off" maxlength="2000" rows="1" placeholder="发一条帖子，所有人都能看到"></textarea>
+      <button class="btn primary" id="publishPost" disabled>发布</button>
+    </div>
+
+    <div class="toolbar">
+      <span class="hint" id="summary"></span>
+      <span class="spacer"></span>
+      <button class="btn sm" id="filterBtn" aria-expanded="false" aria-controls="filters">筛选</button>
+      <button class="btn sm" id="refresh">刷新</button>
+      <button class="btn sm" id="logout">退出</button>
+    </div>
+    <div id="threads" class="list"></div>
+  </section>
+  <footer class="foot"><a class="sub-link" href="/changelog">更新日志</a></footer>
+</main>
+</div>
+<div class="blank">点左边的一条，在这里看和回复</div>
+<script src="/static/common.js"></script>
+<script src="/static/admin.js"></script>
+</body>
+</html>

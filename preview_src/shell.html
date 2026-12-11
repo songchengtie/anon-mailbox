@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>战队匿名信箱 · 预览</title>
+<meta name="claude:search" content="战队匿名信箱的可点预览，用假数据演示。可以切换队员写信和看回复、管理员回复和审核上墙、公开回复墙三个页面，每个页面都能点。苹果式极简风格：大标题、灰底白色分组列表、细分隔线、iMessage 式聊天气泡和系统开关。">
+<style>
+/* VOICE: 安静的展示台，让手机里的页面当主角
+   IDEA: 一台放在桌上的 iPhone，上面一个系统分段控件切换屏幕
+   PICTURE: 手机框里就是真实页面本身
+   COLOUR: 系统灰，黑色手机框，无其他颜色
+   LAYOUT: 顶部分段控件，下面居中一台手机；在手机上看直接铺满 */
+:root{color-scheme:light dark;--bg:light-dark(#f0efeb,#1f1f1f);--ink:light-dark(#141413,#f0f0f0);--muted:light-dark(#4a4a48,#b4b4b4);--track:light-dark(#e6e5e0,#303030);--thumb:light-dark(#ffffff,#404040);--frame:light-dark(#141413,#303030);--screen:light-dark(#f9f9f7,#191919);--thumb-shadow:0 1px 3px rgba(20,20,19,.12);--focus:light-dark(#4a4a48,#b4b4b4);--phone-shadow:0 24px 60px rgba(20,20,19,.18)}
+@media (prefers-color-scheme:dark){:root{--thumb-shadow:none;--phone-shadow:none}}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 -apple-system,BlinkMacSystemFont,"PingFang SC","HarmonyOS Sans SC","Microsoft YaHei","Noto Sans SC",sans-serif;display:flex;flex-direction:column;overflow:hidden;-webkit-font-smoothing:antialiased}
+.top{padding:14px 16px 12px;text-align:center}
+.top h1{margin:0;font-size:15px;font-weight:600}
+.top p{margin:0 0 10px;font-size:13px;color:var(--muted)}
+.seg{display:inline-flex;padding:3px;border-radius:999px;background:var(--track)}
+.seg button{height:34px;min-width:96px;padding:0 14px;border:0;border-radius:999px;background:none;color:var(--ink);font:inherit;font-size:13px;font-weight:500;cursor:pointer}
+.seg button[aria-selected=true]{background:var(--thumb);font-weight:600;box-shadow:var(--thumb-shadow)}
+.seg button:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.stage{flex:1;display:flex;justify-content:center;padding:0 0 18px;min-height:0}
+.phone{position:relative;width:100%;max-width:400px;height:100%;border-radius:44px;border:11px solid var(--frame);overflow:hidden;background:var(--screen);box-shadow:var(--phone-shadow)}
+.phone iframe{position:absolute;inset:0;width:100%;height:100%;border:0;display:none}
+.phone iframe.on{display:block}
+@media (max-width:520px){.stage{padding:0}.phone{max-width:none;border:0;border-radius:0;box-shadow:none}.top{padding:8px 8px 8px;border-bottom:.5px solid var(--track)}.top h1,.top p{display:none}.seg{display:flex}.seg button{flex:1;min-width:0}}
+</style>
+<script>window.__MB_HOST = true;</script>
+<script src="mock.js"></script>
+</head>
+<body>
+<header class="top">
+  <h1>战队匿名信箱 · 预览</h1>
+  <p>假数据，怎么点都不会发给任何人</p>
+  <div class="seg" role="tablist">
+    <button role="tab" data-tab="member" aria-selected="true">队员看到的</button>
+    <button role="tab" data-tab="admin" aria-selected="false">管理员</button>
+    <button role="tab" data-tab="wall" aria-selected="false">回复墙</button>
+  </div>
+</header>
+<main class="stage">
+  <div class="phone">
+    <iframe class="on" id="f-member" src="member.html" title="队员页面"></iframe>
+    <iframe id="f-admin" src="admin.html" title="管理员页面"></iframe>
+    <iframe id="f-wall" src="wall.html" title="回复墙"></iframe>
+  </div>
+</main>
+<script>
+{
+  const tabs = [...document.querySelectorAll(".seg button")];
+  const show = name => {
+    for (const b of tabs) b.setAttribute("aria-selected", String(b.dataset.tab === name));
+    for (const f of document.querySelectorAll(".phone iframe")) f.classList.toggle("on", f.id === "f-" + name);
+    const f = document.getElementById("f-" + name);
+    try { f.contentWindow.postMessage({ mb: "refresh" }, "*"); } catch (_) {}
+    if (location.hash !== "#" + name) history.replaceState(null, "", "#" + name);
+  };
+  for (const b of tabs) b.addEventListener("click", () => show(b.dataset.tab));
+  window.addEventListener("message", e => { if (e.data && e.data.mb === "goto") show(e.data.tab); });
+  const start = location.hash.slice(1);
+  if (["member", "admin", "wall"].includes(start)) show(start);
+}
+</script>
+</body>
+</html>
