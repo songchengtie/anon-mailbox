@@ -1,8 +1,0 @@
-[Unit]
-Description=匿名信箱：从 GitHub 拉取更新
-
-[Service]
-Type=oneshot
-User=deploy
-Environment=APP_DIR=/opt/anon-mailbox
-ExecStart=/bin/sh /opt/anon-mailbox/deploy/auto-update.sh

@@ -1,9 +1,0 @@
-[Unit]
-Description=每 5 分钟检查一次匿名信箱有没有更新
-
-[Timer]
-OnBootSec=2min
-OnUnitActiveSec=5min
-
-[Install]
-WantedBy=timers.target

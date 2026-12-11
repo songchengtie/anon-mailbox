@@ -41,9 +41,11 @@
 | Cookie、账号、微信信息 | 网站不设任何 Cookie，没有登录 |
 | 取件码明文 | 只存哈希 |
 
-具体看 `app/main.py` 里的建表语句 `SCHEMA`，表里一共就这些字段。`tests/test_flows.py` 里有一个测试会把数据目录下所有文件的字节翻一遍，确认里面没有 IP、User-Agent、取件码明文。
+具体看 `migrations/0001_init.sql` 里的建表语句，表里一共就这些字段。`tests/worker.test.mjs` 里有一个测试会把数据库里所有内容翻一遍，确认里面没有 IP、User-Agent、取件码明文。
 
-**会自动删除**：180 天都没有新消息、也没上墙的对话会被整条删掉（`.env` 里的 `RETENTION_DAYS` 可以改，0 表示不删）。数据库开了 `secure_delete` 和 `auto_vacuum`，删掉的内容会在文件里被覆盖，不留旧页。
+**会自动删除**：180 天都没有新消息、也没上墙的对话会被整条删掉。
+
+**删掉之后**：网站上马上就没了。但 Cloudflare 会自动留 7 天的备份，这 7 天里管理员用自己的 Cloudflare 账号还能恢复，过了 7 天才彻底没有。
 
 ### 关于「取件码存在本机」
 
@@ -53,62 +55,39 @@
 
 ### 防攻击、防刷是怎么做的（为什么不需要存 IP）
 
-一共五层，每一层的计数都只在内存里，不写盘。细节和数值见 [DEPLOY.md](DEPLOY.md) 第 4 节。
-
-1. **Cloudflare 代理**：藏住源站 IP，大流量攻击在 Cloudflare 那层就被吸收。
-2. **防火墙**：VPS 的 80/443 只放行 Cloudflare 的 IP 段，绕过 Cloudflare 直连源站会被丢包（`deploy/firewall-cloudflare-only.sh`）。
-3. **nginx 分接口限流**：写信、追问每分钟 6 次，查看每分钟 30 次，同时连接最多 10 个，请求体最大 16KB。
-4. **程序兜底**：每个来源每小时最多新建 5 条；全站每小时最多新建 120 条、追问 600 条；一条对话最多 200 条消息。换再多 IP 也刷不满磁盘。计数的键是 `HMAC(随机盐, IP)`，盐每小时换一次、换盐时整张表清空。
-5. **Cloudflare 后台开关**：限速规则；可选的 Turnstile 人机验证（`.env` 里填上密钥就开）；真被打时打开「I'm Under Attack」模式。Turnstile 的验证框是从 Cloudflare 加载的；服务器去核对结果时不附带访客 IP。
+1. **没有自己的服务器可以打**：网站整个跑在 Cloudflare 上，大流量攻击由 Cloudflare 挡。
+2. **按来源限流**：每个来源每小时最多写 5 封新信、评论 10 次，每 10 分钟最多追问 10 次、查看 30 次。计数只在内存里，键是 `HMAC(随机盐, IP)`，盐每小时换一次、换盐时整张表清空。
+3. **全站总量上限**：每小时最多 120 封新信、600 条追问，一条对话最多 200 条消息，没审的评论攒到 200 条就先不收。换再多 IP 也刷不满。
+4. **随时能开的开关**：Turnstile 人机验证（平时不开，有人刷屏再开）；真被打时在 Cloudflare 打开「I'm Under Attack」模式。核对 Turnstile 时不附带访客 IP。
 
 ### 诚实地说，有哪些是这个程序管不了的
 
-- **Cloudflare 和 VPS 服务商在网络层能看到 IP**。这个程序不存，但它们的系统本身会经手。
+- **Cloudflare 能看到 IP**。这个程序不存，但所有访问都要经过它。
 - **写法本身可能暴露身份**：用词习惯、只有你知道的细节。想更匿名，写的时候注意别带这些。
-- **管理员有服务器权限**：理论上可以改代码开始记录。代码公开就是为了让大家能核对；也可以要求管理员公布部署的版本号（git commit）。
+- **管理员有 Cloudflare 账号**：请求日志默认关着，但管理员想的话，可以打开实时日志看到访问者的 IP，也可以改代码开始记录。代码公开就是为了让大家能核对。
 
 ## 参考过的开源项目
 
-- [NekoBox](https://github.com/NekoWheel/NekoBox)（匿名提问箱，MIT）：提问人不用登录，用验证码防刷。它用 Go + Vue + PostgreSQL/MySQL + Redis，对一个战队来说太重；我们用一个 Python 文件 + SQLite。我们另外加了一条：只有提问人同意、管理员审核后才公开。
-- [GlobaLeaks](https://github.com/globaleaks/globaleaks-whistleblowing-software)（举报平台）：同样是「回执码 + 双向对话」。借鉴了它的：SQLite `secure_delete` + `auto_vacuum`、对话定期自动删除、表单关闭自动填充、不把回执码放进网址、`no-store` 和严格的 CSP。没照搬它的工作量证明（Argon2 PoW）和 Tor，那是给记者举报用的强度，战队用 Cloudflare + 限流 + 可选 Turnstile 就够了。
+- [NekoBox](https://github.com/NekoWheel/NekoBox)（匿名提问箱，MIT）：提问人不用登录，用验证码防刷。它用 Go + Vue + PostgreSQL/MySQL + Redis，对一个战队来说太重；我们用一个 JS 文件 + SQLite（Cloudflare D1）。我们另外加了一条：只有提问人同意、管理员审核后才公开。
+- [GlobaLeaks](https://github.com/globaleaks/globaleaks-whistleblowing-software)（举报平台）：同样是「回执码 + 双向对话」。借鉴了它的：对话定期自动删除、表单关闭自动填充、不把回执码放进网址、`no-store` 和严格的 CSP。没照搬它的工作量证明（Argon2 PoW）和 Tor，那是给记者举报用的强度，战队用限流 + 可选 Turnstile 就够了。
 - [Hush Line](https://github.com/scidsg/hushline)（匿名爆料，AGPL）：用 PGP 端到端加密留言。没采用，因为要求管理员管理 PGP 密钥，复杂度和战队的需求不匹配。
 
 没有复制任何项目的代码。
 
-## 本地运行
+## 本地运行、测试、部署
 
-```bash
-pip install -r requirements.txt
-ADMIN_TOKEN=$(openssl rand -hex 24) uvicorn app.main:app --port 8000 --no-access-log
-# 打开 http://127.0.0.1:8000 ，管理页是 /admin
-```
-
-## 测试
-
-```bash
-pip install -r requirements-dev.txt
-pytest -q                       # 后端完整流程 + 不落盘检查 + 限流
-# 页面流程（模拟微信内置浏览器点一遍），说明见 tests/ui/ui_flow.mjs 开头
-```
-
-## 部署
-
-第一次用看 [教程.md](教程.md)：怎么放到网上、后台怎么用、怎么更新。
-
-用 nginx 部署的详细做法见 [DEPLOY.md](DEPLOY.md)。绑定 GitHub（推到 main 自动测试、自动部署）见其中第 7 节；更新日志写在 `CHANGELOG.md`。
+见 [教程.md](教程.md)。
 
 ## 文件
 
 ```
-app/main.py           后端（FastAPI + SQLite），一个文件
-app/static/           页面：index（写信+我的对话） wall（回复墙） admin（管理）
-deploy/nginx.conf     nginx 配置（不留日志、只放行 Cloudflare、分接口限流）
-deploy/firewall-cloudflare-only.sh  防火墙只放行 Cloudflare
-deploy/update-cloudflare-ips.sh  生成 Cloudflare IP 放行列表
-Dockerfile, docker-compose.yml, .env.example
-tests/                测试（tests/ui 里是页面流程和预览检查）
-CHANGELOG.md          更新日志，页面和更新提醒都读它
-.github/workflows/    GitHub Actions：测试 + 部署
-deploy/remote-deploy.sh, auto-update.sh, *.service, *.timer  自动部署的两种方案
-preview_src/          离线预览（假数据）：python3 preview_src/build.py 输出目录，用浏览器打开 index.html
+src/worker.js       后端，一个文件
+web/                网页：index（写信、看回复） wall（回复墙） admin（管理） changelog（更新日志）
+migrations/         数据库的建表语句
+wrangler.jsonc      Cloudflare 的配置：网址、数据库、定时任务
+build.mjs           部署前整理网页、算版本号
+CHANGELOG.md        更新日志，页面和更新提醒都读它
+tests/              测试：worker.test.mjs 测后端，ui/ 测页面
+preview_src/        离线预览（假数据）：python3 preview_src/build.py 输出目录，用浏览器打开 index.html
+.github/workflows/  推到 GitHub 自动跑测试
 ```

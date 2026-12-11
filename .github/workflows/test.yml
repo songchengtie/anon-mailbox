@@ -1,0 +1,32 @@
+# 推到 GitHub 就跑一遍测试。只测试，不部署（部署用 npm run deploy）
+name: 测试
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      WRANGLER_SEND_METRICS: "false"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: npm ci
+      - name: 后端测试
+        run: npm test
+      - name: 页面测试
+        run: |
+          printf 'LOCAL=1\nADMIN_TOKEN=local-test-token-abcdef\nSECRET_KEY=test\n' > .dev.vars
+          npm run dev > dev.log 2>&1 &
+          for i in $(seq 60); do curl -fsS http://127.0.0.1:8765/api/config > /dev/null 2>&1 && break; sleep 1; done
+          node tests/ui/ui_flow.mjs || { tail -50 dev.log; exit 1; }

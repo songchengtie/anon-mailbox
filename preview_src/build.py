@@ -1,7 +1,7 @@
 # 把真实页面复制成预览：改成相对路径，并在 common.js 前面插入 mock.js
 import pathlib, shutil, sys
 src = pathlib.Path(__file__).parent
-static = src.parent / "app" / "static"
+static = src.parent / "web"
 out = pathlib.Path(sys.argv[1])
 if out.exists():
     shutil.rmtree(out)

@@ -1,6 +1,7 @@
-data/
-.env
-__pycache__/
-.pytest_cache/
+node_modules/
+.build/
+.wrangler/
+.dev.vars
 preview_build/
-venv/
+__pycache__/
+.env

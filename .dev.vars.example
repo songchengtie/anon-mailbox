@@ -1,0 +1,4 @@
+# 复制成 .dev.vars，只在自己电脑上预览时用
+LOCAL=1
+ADMIN_TOKEN=换成至少16位的口令
+SECRET_KEY=随便一串字符

@@ -1,7 +1,6 @@
 // 页面流程测试：用 jsdom 模拟微信内置浏览器（UA + localStorage），把每个页面点一遍。
-// 先启动服务：DATA_DIR=/tmp/mbtest ADMIN_TOKEN=local-test-token-abcdef CLIENT_IP_HEADER=X-Real-IP \
-//   uvicorn app.main:app --port 8765 --no-access-log
-// 再运行：cd tests/ui && npm install jsdom@24 && node ui_flow.mjs
+// 先启动服务：.dev.vars 里写 ADMIN_TOKEN=local-test-token-abcdef，然后 npm run dev（要用空数据库）
+// 再运行：node tests/ui/ui_flow.mjs
 import { JSDOM, ResourceLoader } from "jsdom";
 const BASE = process.env.BASE || "http://127.0.0.1:8765";
 const TOKEN = process.env.ADMIN_TOKEN || "local-test-token-abcdef";
